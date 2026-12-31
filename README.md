@@ -22,6 +22,8 @@ Get-FileHash .\POS-Setup-0.12.1.exe
 
 The SHA-256 must match the one in the release notes.
 
+Every setup file is installed and checked on a clean Windows PC before it becomes the latest release. The results are under [Actions](../../actions/workflows/install-test.yml).
+
 ## What it needs
 
 - A PC with Windows 11 Pro and all updates installed, on all the time the restaurant is open.

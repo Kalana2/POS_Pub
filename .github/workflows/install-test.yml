@@ -1,0 +1,58 @@
+# Installs a published POS setup file on a clean Windows machine and runs the full install test against it:
+# install, update from 0.10.2 with encryption, the trial, the links and full screen at log-in, recovery, reinstall,
+# restarts and uninstall. Runs when a release is published, or by hand for any release tag.
+# A pre-release that passes is made the latest release, so shops only ever see a tested version.
+name: Install test
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to test, for example v0.12.1'
+        required: true
+
+permissions:
+  contents: write # to download the release and, after a pass, mark a pre-release as the latest
+
+jobs:
+  install-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get the setup file of this release
+        shell: pwsh
+        run: |
+          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p 'POS-Setup-*.exe' -D new
+          Get-ChildItem new | ForEach-Object { Write-Host "$($_.Name) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())" }
+      # The last version before encryption, so the test updates a real shop from it. Its checksum is the released file's.
+      - name: Get the 0.10.2 setup
+        shell: pwsh
+        run: |
+          gh release download v0.10.2 -R $env:GITHUB_REPOSITORY -p 'POS-Setup-0.10.2.exe' -D old
+          $hash = (Get-FileHash old\POS-Setup-0.10.2.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '1f5da704953a60ec7b3fb3b8d878ea38aa13ab9946b886e4b6fd3038b1f763a3') { throw "POS-Setup-0.10.2.exe has checksum $hash" }
+      - name: Install it and check it
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem new\POS-Setup-*.exe | Select-Object -First 1).FullName
+          $old = (Resolve-Path old\POS-Setup-0.10.2.exe).Path
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests\install-test.ps1 -Setup $setup -OldSetup $old
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: POS-at-login-screenshot
+          path: ${{ runner.temp }}/pos-at-login.png
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Make a tested pre-release the latest release
+        shell: pwsh
+        run: |
+          $pre = gh release view $env:TAG -R $env:GITHUB_REPOSITORY --json isPrerelease -q .isPrerelease
+          if ($pre -eq 'true') { gh release edit $env:TAG -R $env:GITHUB_REPOSITORY --prerelease=false --latest; Write-Host "$env:TAG is now the latest release" }
+          else { Write-Host "$env:TAG was already a full release" }
