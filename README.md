@@ -1,18 +1,50 @@
-# Restaurant POS: releases
+<p align="center"><img src="assets/auxin-labs-logo.png" alt="Auxin Labs" width="360"></p>
 
-Release notes for a point-of-sale system for restaurants in Sri Lanka: dine-in, takeaway, cafés and bakeries.
+# Auxin POS: releases
 
-- Works inside the restaurant without internet, on one Windows PC.
+A point-of-sale system for restaurants in Sri Lanka: dine-in, takeaway, cafés and bakeries. Made by Auxin Labs.
+
+- Works inside the restaurant without internet, on one Windows PC, and opens full screen by itself when Windows starts.
 - Prints kitchen (KOT) and bar (BOT) tickets, bills and receipts on 80 mm thermal printers.
 - Money records cannot be changed quietly. Every change is logged.
+- The database is encrypted and backed up off site, so a lost or stolen PC does not lose or leak the shop's records.
 - The owner can check sales from home.
 
-## Releases
+## Download
 
-Each version is listed under [Releases](../../releases), with what changed.
+The latest version is **0.12.0**. Download `POS-Setup-0.12.0.exe` from the [latest release](../../releases/latest). Every version and what changed in it is listed under [Releases](../../releases).
 
-There are no downloads yet. The Windows setup file will be published here once it is ready. Until then, our installation team sets up each restaurant.
+Before running it, check the file is the one we published. In PowerShell:
+
+```powershell
+Get-FileHash .\POS-Setup-0.12.0.exe
+```
+
+The SHA-256 must match the one in the release notes.
+
+## What it needs
+
+- A PC with Windows 11 Pro and all updates installed, on all the time the restaurant is open.
+- Microsoft Edge (already part of Windows), for the full-screen cashier screen.
+- An administrator account on the PC for installing. The setup installs everything else itself.
+- Internet only for the off-site backup. The POS keeps working without it.
+
+## Installing and updating
+
+Our installation team installs the POS at each restaurant and sets it up with the owner.
+
+- **New restaurant:** run the setup as administrator. It asks once for a recovery passphrase, which the owner keeps safe away from the restaurant.
+- **Updating:** run the new setup over the old version. All data is kept. If anything goes wrong, the setup puts the old version and its data back by itself.
+- The setup file is not signed yet. Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+## Trial and licence
+
+A new restaurant gets a **14-day free trial**. After that a licence key from Auxin Labs is needed:
+
+- On day 14 without a key, new orders stop. Open orders can still be paid.
+- On day 30 the POS locks until a key is entered. No data is ever removed. Entering the key unlocks it at once.
+- The admin finds the restaurant's **shop code** in **Settings → Licence** and sends it to us. The key we send back works only for that restaurant.
 
 ## Support
 
-Installation and support are done by our team, by phone or visit.
+Installation and support are done by Auxin Labs, by phone or visit.
