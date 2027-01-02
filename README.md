@@ -12,12 +12,12 @@ A point-of-sale system for restaurants in Sri Lanka: dine-in, takeaway, cafés a
 
 ## Download
 
-The latest version is **0.12.1**. Download `POS-Setup-0.12.1.exe` from the [latest release](../../releases/latest). Every version and what changed in it is listed under [Releases](../../releases).
+The latest version is **0.12.3**. Download `POS-Setup-0.12.3.exe` from the [latest release](../../releases/latest). Every version and what changed in it is listed under [Releases](../../releases).
 
 Before running it, check the file is the one we published. In PowerShell:
 
 ```powershell
-Get-FileHash .\POS-Setup-0.12.1.exe
+Get-FileHash .\POS-Setup-0.12.3.exe
 ```
 
 The SHA-256 must match the one in the release notes.
